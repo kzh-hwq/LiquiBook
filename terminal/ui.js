@@ -24,6 +24,8 @@ const paths = {
   download: '<path d="M12 4v11m-4-4 4 4 4-4M5 17v3h14v-3"/>',
   arrow: '<path d="M5 12h13m-5-5 5 5-5 5"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  drawer: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M14 5v14m2.5-9 2 2-2 2"/>',
+  chevron: '<path d="m9 6 6 6-6 6"/>',
 };
 export const icon = name => svg(paths[name] ?? "");
 export const tag = (text, type = "") => `<span class="tag ${type}">${esc(text)}</span>`;

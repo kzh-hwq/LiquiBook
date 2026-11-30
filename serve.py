@@ -26,6 +26,8 @@ DATASETS = {
 }
 ASSETS = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"), "/mark.svg": ("mark.svg", "image/svg+xml"),
           **{f"/{name}.js": (f"{name}.js", "text/javascript") for name in ("app", "ui", "charts", "views")}}
+ASSETS.update({f"/fonts/{name}.woff2": (f"fonts/{name}.woff2", "font/woff2")
+               for name in ("inter-latin", "inter-vi", "jetbrains-latin", "jetbrains-vi")})
 LOG = logging.getLogger("liquibook")
 
 
@@ -98,7 +100,9 @@ def analysis(route, params, payload):
     if route == "/api/symbol":
         symbol = choice(params.get("symbol", ""), last.index, "Mã cổ phiếu")
         row = last.loc[symbol]
-        data = metrics.loc[metrics.symbol == symbol, ["trading_date", "close_price", "volume", "cs_spread_avg", "amihud_avg"]].tail(126)
+        cols = ["trading_date", "open_price", "high_price", "low_price", "close_price", "volume", "change",
+                "cs_spread_avg", "amihud_avg", "adv_shares", "disc_flag"]
+        data = metrics.loc[metrics.symbol == symbol, cols].tail(126)
         stress = model.stress_table(row, multiples=(.1, .25, .5, 1, 2, 5, 10, 20, 50), participation=p,
                                    confidence=confidence, k=k, spread_method=method, impact_y=impact)
         return {"symbol": symbol, "history": records(data), "stress": records(stress)}
@@ -138,7 +142,7 @@ def analysis(route, params, payload):
 class Handler(BaseHTTPRequestHandler):
     def respond(self, code, data, content_type):
         self.send_response(code)
-        self.send_header("Content-Type", f"{content_type}; charset=utf-8")
+        self.send_header("Content-Type", f"{content_type}; charset=utf-8" if not content_type.startswith("font/") else content_type)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")

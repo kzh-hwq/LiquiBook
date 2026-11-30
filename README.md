@@ -45,6 +45,7 @@ Trình duyệt mặc định sẽ tự mở <http://localhost:8765>, kể cả k
 
 - **SSI · Ngân hàng** và **SSI · Đa ngành** lọc các mã có trong cùng bản lưu SSI cục bộ, không tạo giá giả và không điền dữ liệu cho mã thiếu. Nếu chưa có CSV SSI, chỉ dùng được **Dữ liệu giả lập**.
 - **Thị trường:** ghim mã lưu trong trình duyệt, lọc mã tăng/giảm, đổi chỉ số biểu đồ và xuất lịch sử đang xem.
+- **Bảng chi tiết:** nhấp một mã hoặc một điểm trên biểu đồ để xem hồ sơ và dữ liệu phiên. Khi đặt tiêu điểm vào biểu đồ, dùng phím mũi tên để duyệt và `Enter` để chọn. Dùng nút bảng chi tiết ở thanh trên hoặc `Esc` để đóng bảng.
 - **Danh mục / Độ nhạy:** dùng vị thế mẫu (số lượng chỉ để minh họa), so sánh ngày thanh lý ở 10–40% ADV, rồi mở chi phí theo từng quy mô.
 - **Kiểm chứng / Phương pháp:** đổi cửa sổ và độ tin cậy, xem từng phiên vượt ngưỡng hoặc tìm công thức và nguồn dữ liệu.
 

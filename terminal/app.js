@@ -1,6 +1,7 @@
 import { $, icon, state } from "./ui.js";
-import { filteredRows, inspect, marketTable, marketView, methodView, portfolioResults, portfolioView, stressResult, stressView,
-  verifyDetail, verifyRows, verifyTable, verifyView } from "./views.js";
+import { wireCharts } from "./charts.js";
+import { filterChips, filteredRows, inspect, loadingView, marketPlot, marketTable, marketView, methodView, portfolioResults, portfolioView,
+  stressResult, stressView, verifyDetail, verifyPlot, verifyRows, verifyTable, verifyView } from "./views.js";
 
 const names = { market: "Thị trường", portfolio: "Danh mục", stress: "Độ nhạy", verify: "Kiểm chứng", method: "Phương pháp" };
 const defaultPositions = [{ symbol: "HPG", shares: 2000000 }, { symbol: "VCB", shares: 300000 },
@@ -12,9 +13,10 @@ function readPins() {
   } catch { return new Set(); }
 }
 const s = { view: "market", source: "", market: null, issue: "", symbol: "", detail: null, detailIssue: "", range: 60,
-  query: "", marketFilter: "all", pins: readPins(), historyMetric: "close_price", sort: { key: "symbol", dir: 1 },
+  query: "", marketFilters: new Set(), expanded: new Set(), pins: readPins(), historyMetric: "close_price",
+  sort: { key: "symbol", dir: 1 }, session: null, drawerOpen: matchMedia("(min-width: 960px)").matches,
   positions: [], portfolio: null, portfolioIssue: "", portfolioDirty: false, stressMetric: "lvar_pct", stressMultiple: 1,
-  verify: null, verifyIssue: "", verifyFilter: "all", verifySymbol: "", verifySeries: null, verifyDetailIssue: "",
+  verify: null, verifyIssue: "", verifyFilter: "all", verifySymbol: "", verifySeries: null, verifyDetailIssue: "", verifyDate: null,
   verifySettings: { confidence: .95, test_window: 60 },
   settings: { window: 20, participation: .2, confidence: .95, spread: "cs", impact: .5, k: 0 } };
 const requests = new Map();
@@ -22,6 +24,16 @@ const positionsBySource = new Map();
 const settingsKeys = ["participation", "confidence", "spread", "impact", "k"];
 const announce = text => { $("announce").textContent = text; };
 const normalizeText = text => text.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d").trim();
+
+function syncDrawer() {
+  const drawer = $("detail-drawer");
+  if (drawer) drawer.hidden = !s.drawerOpen;
+  document.documentElement.classList.toggle("drawer-closed", !s.drawerOpen || !drawer);
+  $("inspector-toggle").disabled = !drawer;
+  $("inspector-toggle").setAttribute("aria-expanded", String(s.drawerOpen && !!drawer));
+  if (drawer) $("inspector-toggle").setAttribute("aria-controls", drawer.id);
+  else $("inspector-toggle").removeAttribute("aria-controls");
+}
 
 async function request(key, path, extra = {}, payload) {
   requests.get(key)?.abort();
@@ -57,16 +69,18 @@ function view() {
     $("view").innerHTML = `<h1>${names[s.view]}</h1>` + state("Không tải được dữ liệu", s.issue,
       `<div class="form-actions"><button class="button" data-action="reload">Thử lại</button>
       ${s.source !== "sample" ? '<button class="button primary" data-action="sample">Xem dữ liệu mẫu</button>' : ""}</div>`, "error");
-  } else if (!s.market) $("view").innerHTML = state("Đang đọc dữ liệu cuối ngày…", "LiquiBook đang tính các chỉ báo.", "", "loading initial");
+  } else if (!s.market) $("view").innerHTML = loadingView(String(Object.keys(names).indexOf(s.view)+1).padStart(2,"0"),
+    s.view === "market" ? "Bàn phân tích thị trường" : names[s.view], s.view === "market");
   else $("view").innerHTML = (s.market.source === "sample" && s.view !== "market" ?
     '<p class="notice">Dữ liệu giả lập: kết quả chỉ dùng để thử phương pháp.</p>' : "") +
-    ({ market: marketView, portfolio: portfolioView, stress: stressView, verify: verifyView }[s.view])(s);
+     ({ market: marketView, portfolio: portfolioView, stress: stressView, verify: verifyView }[s.view])(s);
+  syncDrawer();
 }
 
 function resetAnalysis() {
   for (const [key, ctl] of requests) if (key !== "market") ctl.abort();
   Object.assign(s, { detail: null, detailIssue: "", portfolio: null, portfolioIssue: "",
-    verify: null, verifyIssue: "", verifySeries: null, verifyDetailIssue: "" });
+    verify: null, verifyIssue: "", verifySeries: null, verifyDetailIssue: "", session: null, verifyDate: null });
 }
 
 function preset(kind) {
@@ -108,6 +122,7 @@ async function loadMarket() {
 }
 
 function updateDetail() {
+  if ($("market-chart")) $("market-chart").innerHTML = marketPlot(s);
   if ($("inspection")) $("inspection").innerHTML = inspect(s);
   if ($("stress-results")) $("stress-results").innerHTML = stressResult(s);
 }
@@ -165,12 +180,14 @@ async function loadVerify() {
 }
 
 function updateVerifyDetail() {
+  if ($("verify-plot")) $("verify-plot").innerHTML = verifyPlot(s);
   if ($("verify-detail")) $("verify-detail").innerHTML = verifyDetail(s);
 }
 
 async function loadVerifyDetail() {
   requests.get("verify-detail")?.abort();
   s.verifySeries = null;
+  s.verifyDate = null;
   s.verifyDetailIssue = "";
   updateVerifyDetail();
   if (!s.verifySymbol) return;
@@ -187,7 +204,7 @@ function selectVerifySymbol(symbol, focus = false) {
   $("verify-table").innerHTML = verifyTable(s);
   if (focus) $("verify-table").querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
   loadVerifyDetail();
-  if (focus && window.matchMedia("(max-width: 825px)").matches) $("verify-detail")?.scrollIntoView({ block: "start" });
+  if (focus && symbol) { s.drawerOpen = true; syncDrawer(); }
 }
 
 function refreshViewData() {
@@ -223,12 +240,14 @@ function updateMarketTable() {
 }
 
 function selectSymbol(symbol) {
+  s.drawerOpen = true;
+  syncDrawer();
   if (s.symbol === symbol) return;
   s.symbol = symbol;
+  s.session = null;
   updateMarketTable();
   document.querySelector("button.symbol-link[aria-pressed=true]")?.focus({ preventScroll: true });
   loadDetail();
-  if (window.matchMedia("(max-width: 825px)").matches) $("inspection")?.scrollIntoView({ block: "start" });
   announce(`Đã chọn ${symbol}.`);
 }
 
@@ -271,6 +290,38 @@ function readSettings(form) {
 }
 
 $("refresh").innerHTML = icon("refresh");
+$("inspector-toggle").innerHTML = icon("drawer");
+$("inspector-toggle").addEventListener("click", () => {
+  s.drawerOpen = !s.drawerOpen;
+  syncDrawer();
+  if (s.drawerOpen && matchMedia("(max-width: 959px)").matches) $("detail-drawer")?.querySelector('[data-action="close-drawer"]')?.focus();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && s.drawerOpen && $("detail-drawer")) {
+    s.drawerOpen = false; syncDrawer(); $("inspector-toggle").focus();
+  }
+});
+wireCharts($("view"));
+$("view").addEventListener("chart-pick", event => {
+  const { type, key } = event.detail;
+  if (type === "session") {
+    s.session = key;
+    $("inspection").innerHTML = inspect(s);
+    s.drawerOpen = true; syncDrawer();
+    announce(`Đã chọn phiên ${key.slice(0,10)}.`);
+  } else if (type === "scenario") {
+    const restore = document.activeElement === event.target;
+    s.stressMultiple = Number(key);
+    updateDetail();
+    if (restore) $("stress-results").querySelector("svg[data-interactive]")?.focus();
+    announce(`Đã chọn quy mô ${key} lần ADV.`);
+  } else if (type === "breach") {
+    s.verifyDate = key;
+    $("verify-detail").innerHTML = verifyDetail(s);
+    s.drawerOpen = true; syncDrawer();
+    announce(`Đã chọn phiên kiểm định ${key.slice(0,10)}.`);
+  }
+});
 for (const a of $("nav").querySelectorAll("a")) a.querySelector(".nav-icon").innerHTML = icon(a.dataset.view);
 $("refresh").addEventListener("click", loadMarket);
 $("source").addEventListener("change", e => { s.source = e.target.value; s.query = ""; loadMarket(); });
@@ -291,7 +342,6 @@ $("view").addEventListener("input", e => {
 });
 $("view").addEventListener("change", e => {
   if (e.target.id === "window") { s.settings.window = e.target.value; loadMarket(); }
-  else if (e.target.id === "market-filter") { s.marketFilter = e.target.value; updateMarketTable(); }
   else if (e.target.id === "history-metric") {
     s.historyMetric = e.target.value;
     updateDetail();
@@ -337,8 +387,21 @@ $("view").addEventListener("click", e => {
     if (row && !window.getSelection()?.toString()) selectSymbol(row.dataset.row);
     return;
   }
-  const { sort, symbol, range, action, remove, multiple, verifySymbol } = button.dataset;
-  if (sort) {
+  const { sort, symbol, range, action, remove, multiple, verifySymbol, filter, expand } = button.dataset;
+  if (filter) {
+    if (!s.marketFilters.delete(filter)) {
+      if (filter === "up") s.marketFilters.delete("down");
+      if (filter === "down") s.marketFilters.delete("up");
+      s.marketFilters.add(filter);
+    }
+    $("chips").innerHTML = filterChips(s);
+    updateMarketTable();
+    $("chips").querySelector(`[data-filter="${filter}"]`)?.focus({ preventScroll: true });
+  } else if (expand) {
+    if (!s.expanded.delete(expand)) s.expanded.add(expand);
+    updateMarketTable();
+    [...$("market-table").querySelectorAll("[data-expand]")].find(el => el.dataset.expand === expand)?.focus({ preventScroll: true });
+  } else if (sort) {
     s.sort = { key: sort, dir: s.sort.key === sort ? -s.sort.dir : (sort === "symbol" ? 1 : -1) };
     updateMarketTable();
     document.querySelector(`[data-sort="${sort}"]`)?.focus({ preventScroll: true });
@@ -355,15 +418,15 @@ $("view").addEventListener("click", e => {
     document.querySelector(`[data-range="${range}"]`)?.focus({ preventScroll: true });
   } else if (action === "clear") {
     s.query = "";
-    s.marketFilter = "all";
+    s.marketFilters.clear();
     $("search").value = "";
-    $("market-filter").value = "all";
+    $("chips").innerHTML = filterChips(s);
     updateMarketTable();
     $("search").focus();
   } else if (action === "export") exportData(filteredRows(s),
-    ["symbol","close_price","change","adv_shares","amihud_avg","cs_spread_avg"], "market");
+    ["symbol","close_price","change","adv_shares","amihud_avg","cs_spread_avg","vol"], "market");
   else if (action === "export-history") exportData(s.detail?.history.slice(-s.range) ?? [],
-    ["trading_date","close_price","volume","cs_spread_avg","amihud_avg"], s.symbol);
+    ["trading_date","open_price","high_price","low_price","close_price","volume","cs_spread_avg","amihud_avg"], s.symbol);
   else if (action === "export-portfolio") exportData(s.portfolio.rows,
     ["symbol","shares","value","days_to_liquidate","var","liquidity_cost","impact_cost","lvar"], "portfolio");
   else if (action === "export-verify") exportData(verifyRows(s), ["symbol","n","exceptions","rate","lr","p_value"], "backtest");
@@ -387,6 +450,7 @@ $("view").addEventListener("click", e => {
   else if (action === "retry-verify") loadVerify();
   else if (action === "retry-verify-detail") loadVerifyDetail();
   else if (action === "retry-portfolio") loadPortfolio();
+  else if (action === "close-drawer") { s.drawerOpen = false; syncDrawer(); $("inspector-toggle").focus(); }
   else if (action === "add" || remove !== undefined) {
     const form = $("portfolio-form");
     readSettings(form);

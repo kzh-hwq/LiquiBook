@@ -24,6 +24,7 @@ def test_market_symbol_and_verify():
     symbol = serve.analysis("/api/symbol", {"symbol": "AAA"}, None)
     assert len(symbol["history"]) == 126 and len(symbol["stress"]) == 9
     assert symbol["history"][-1]["close_price"] > 0
+    assert {"open_price", "high_price", "low_price", "volume", "disc_flag"} <= symbol["history"][-1].keys()
     verify = serve.analysis("/api/verify", {}, None)
     assert len(verify["rows"]) == 6 and verify["observations"] > 60
     detail = serve.analysis("/api/verify", {"symbol": "AAA", "test_window": "30", "confidence": ".99"}, None)
