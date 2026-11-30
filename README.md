@@ -184,5 +184,3 @@ python -m pytest -q
 | `liquidity.py` | Tính ADV, Amihud, spread, thời gian thanh lý, VaR, LVaR và kiểm định Kupiec. |
 | `demo_data.py`, `portfolio_sample.csv` | Bộ sinh dữ liệu giả lập và danh mục cổ phiếu mẫu cho dòng lệnh. |
 | `test_liquidity.py`, `test_ssi_data.py` | Kiểm thử chỉ báo và lớp dữ liệu. |
-
-Xem [ca demo và lệnh tái lập](docs/DEMO.md) hoặc [báo cáo đồ án](docs/BAO_CAO.md).
