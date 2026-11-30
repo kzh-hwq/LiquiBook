@@ -1,8 +1,7 @@
 altair
-certifi
+numpy
 pandas
 pytest
 python-dotenv
 ssi-sdk
 streamlit
-websocket-client

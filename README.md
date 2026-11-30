@@ -186,5 +186,3 @@ python -m pytest -q
 | `test_liquidity.py`, `test_ssi_data.py` | Kiểm thử chỉ báo và lớp dữ liệu. |
 
 Xem [ca demo và lệnh tái lập](docs/DEMO.md) hoặc [báo cáo đồ án](docs/BAO_CAO.md).
-
-Kho GitHub giữ các mô-đun NEO API từ phiên bản trước. Cả Terminal và Streamlit hiện tại dùng luồng SSI ở bảng trên, không cần cấu hình NEO.
