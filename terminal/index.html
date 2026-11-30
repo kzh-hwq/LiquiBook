@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142c28">
+  <title>LiquiBook / Terminal thanh khoản</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip">Đến vùng làm việc</a>
+  <div class="shell">
+    <aside class="rail" aria-label="Điều hướng">
+      <a class="brand" href="#market"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>LiquiBook<small>TERMINAL THANH KHOẢN</small></span></a>
+      <p class="rail-label">Không gian phân tích</p>
+      <nav id="nav">
+        <a data-view="market" href="#market"><span class="nav-icon"></span>Thị trường<span class="nav-index">01</span></a>
+        <a data-view="portfolio" href="#portfolio"><span class="nav-icon"></span>Danh mục<span class="nav-index">02</span></a>
+        <a data-view="stress" href="#stress"><span class="nav-icon"></span>Độ nhạy<span class="nav-index">03</span></a>
+        <a data-view="verify" href="#verify"><span class="nav-icon"></span>Kiểm chứng<span class="nav-index">04</span></a>
+        <a data-view="method" href="#method"><span class="nav-icon"></span>Phương pháp<span class="nav-index">05</span></a>
+      </nav>
+      <div class="rail-foot"><span class="status-dot"></span><div><strong>Dữ liệu cuối ngày</strong><small>Không gửi lệnh giao dịch</small></div></div>
+    </aside>
+    <div class="workspace">
+      <header class="utility">
+        <div class="location"><span>Phân tích</span><b aria-hidden="true">/</b><strong id="location">Thị trường</strong></div>
+        <div class="utilities">
+          <label class="source"><span>Nguồn</span><select id="source" aria-label="Nguồn dữ liệu">
+            <optgroup label="Bản lưu SSI"><option value="ssi">SSI · CSV</option><option value="banks">SSI · Ngân hàng</option><option value="mixed">SSI · Đa ngành</option></optgroup>
+            <option value="sample">Dữ liệu giả lập</option>
+          </select></label>
+          <button class="icon-btn" id="refresh" title="Đọc lại dữ liệu đã lưu" aria-label="Đọc lại dữ liệu đã lưu"></button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <div id="view" aria-live="off"></div>
+        <p id="announce" class="sr-only" role="status"></p>
+      </main>
+      <footer><span>LIQUIBOOK / PHÂN TÍCH HỌC THUẬT</span><span>Không phải khuyến nghị đầu tư</span></footer>
+    </div>
+  </div>
+  <noscript>LiquiBook cần JavaScript để hiển thị dữ liệu và tính kịch bản tương tác.</noscript>
+</body>
+</html>
