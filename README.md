@@ -4,9 +4,11 @@ LiquiBook phân tích **rủi ro thanh khoản của danh mục cổ phiếu Vi�
 
 > Đây là đồ án cá nhân cuối kỳ môn Gói phần mềm ứng dụng cho tài chính 1, không phải khuyến nghị đầu tư. Chương trình không gửi lệnh giao dịch.
 
+> **Giao diện hiện tại là Terminal pastel:** chạy `python serve.py`, mở **http://localhost:8765**. `python -m streamlit run app.py` mở **giao diện Streamlit cũ** tại cổng `8501`, không phải giao diện mới.
+
 ## 1. Cài đặt
 
-Chuẩn bị **Python 3.10 trở lên** và kết nối Internet để cài thư viện. Nếu đã có mã nguồn, mở terminal tại thư mục chứa `app.py` và `requirements.txt`. Nếu chưa có, tải ZIP từ [GitHub](https://github.com/kzh-hwq/LiquiBook) rồi giải nén, hoặc dùng Git:
+Chuẩn bị **Python 3.10 trở lên** và kết nối Internet để cài thư viện. Nếu đã có mã nguồn, mở terminal tại thư mục chứa `serve.py`, `terminal/` và `requirements.txt`. Nếu chưa có, chọn **Code → Download ZIP** trên nhánh **main** của [GitHub](https://github.com/kzh-hwq/LiquiBook), giải nén rồi mở terminal trong thư mục `LiquiBook-main`; hoặc dùng Git:
 
 ```bash
 git clone https://github.com/kzh-hwq/LiquiBook.git
@@ -35,13 +37,15 @@ Các lệnh bên dưới dùng `python` sau khi đã kích hoạt `.venv`. Khi m
 
 ## 2. Chạy thử với dữ liệu mẫu (không cần tài khoản SSI)
 
-**Giao diện Terminal** (HTML/CSS/JavaScript, không cần Node.js):
+Sau khi cài thư viện và kích hoạt `.venv`, chạy **giao diện Terminal pastel** (HTML/CSS/JavaScript, không cần Node.js):
 
 ```bash
 python serve.py
 ```
 
-Trình duyệt mặc định sẽ tự mở <http://localhost:8765>, kể cả khi LiquiBook đã chạy sẵn. Dùng `python serve.py --no-browser` nếu không muốn tự mở. Terminal ưu tiên bản SSI đã lưu, hoặc dùng dữ liệu mẫu nếu chưa có bản SSI. Có thể đổi nguồn ở thanh trên, tìm/sắp xếp mã, xem lịch sử giá, chỉnh danh mục và chạy kịch bản độ nhạy. Nút đọc lại chỉ nạp CSV, không gọi SSI. Nếu cổng đang được ứng dụng khác dùng, chạy `python serve.py --port 8766`. Server chỉ lắng nghe trên máy cục bộ.
+Trình duyệt mặc định sẽ tự mở <http://localhost:8765>; nếu không tự mở, nhập địa chỉ này vào trình duyệt. Dùng `python serve.py --no-browser` nếu không muốn tự mở. Terminal ưu tiên bản SSI đã lưu, hoặc dùng dữ liệu mẫu nếu chưa có bản SSI. Bản ZIP GitHub có dữ liệu mẫu, không kèm dữ liệu SSI hay khóa API. Có thể đổi nguồn ở thanh trên, tìm/sắp xếp mã, xem lịch sử giá, chỉnh danh mục và chạy kịch bản độ nhạy. Nút đọc lại chỉ nạp CSV, không gọi SSI. Server chỉ lắng nghe trên máy cục bộ.
+
+**Nếu vừa tải một bản ZIP mới:** dừng tiến trình LiquiBook cũ bằng `Ctrl+C` trong terminal đã chạy nó, rồi chạy `python serve.py` từ thư mục vừa giải nén. Nếu LiquiBook đã chạy ở cổng `8765`, lệnh mới chỉ mở lại trang của tiến trình đó, không thay máy chủ bằng code trong thư mục mới. Có thể chạy riêng bản mới bằng `python serve.py --port 8766`, rồi mở <http://localhost:8766>.
 
 - **SSI · Ngân hàng** và **SSI · Đa ngành** lọc các mã có trong cùng bản lưu SSI cục bộ, không tạo giá giả và không điền dữ liệu cho mã thiếu. Nếu chưa có CSV SSI, chỉ dùng được **Dữ liệu giả lập**.
 - **Thị trường:** ghim mã lưu trong trình duyệt, lọc mã tăng/giảm, đổi chỉ số biểu đồ và xuất lịch sử đang xem.
@@ -49,17 +53,7 @@ Trình duyệt mặc định sẽ tự mở <http://localhost:8765>, kể cả k
 - **Danh mục / Độ nhạy:** dùng vị thế mẫu (số lượng chỉ để minh họa), so sánh ngày thanh lý ở 10–40% ADV, rồi mở chi phí theo từng quy mô.
 - **Kiểm chứng / Phương pháp:** đổi cửa sổ và độ tin cậy, xem từng phiên vượt ngưỡng hoặc tìm công thức và nguồn dữ liệu.
 
-**Giao diện Streamlit** (vẫn dùng độc lập):
-
-```bash
-python -m streamlit run app.py
-```
-
-1. Mở địa chỉ **Local URL** hiện trong terminal (thường là <http://localhost:8501>) nếu trình duyệt không tự mở.
-2. Ở mục **Nguồn dữ liệu** trên thanh bên, chọn **Dữ liệu mẫu (ngẫu nhiên)**. Nếu chưa có `data_ssi/daily_ohlc.csv`, ứng dụng sẽ chọn nguồn này mặc định. Nếu thiếu `data_sample/daily_ohlc.csv`, ứng dụng sẽ tự sinh tệp.
-3. Vào tab **Thị trường** để xem các chỉ báo, hoặc tab **Danh mục** để sửa số cổ phiếu và xem kết quả thay đổi.
-
-Dữ liệu mẫu dùng các mã giả `AAA`–`FFF`; kết quả chỉ dùng để minh họa giao diện và cách tính. Để dừng ứng dụng, nhấn `Ctrl+C` trong terminal.
+Dữ liệu mẫu dùng các mã giả `AAA`–`FFF`; kết quả chỉ dùng để minh họa giao diện và cách tính. Nếu thiếu `data_sample/daily_ohlc.csv`, chạy `python demo_data.py` rồi mở lại trang. Để dừng ứng dụng, nhấn `Ctrl+C` trong terminal đang chạy `serve.py`.
 
 ## 3. Chạy với dữ liệu thật từ SSI
 
@@ -88,7 +82,7 @@ SSI_RATE_LIMIT=5
 
 ### Bước 2: Tải lịch sử giao dịch
 
-Thử tải một mã vào thư mục riêng để kiểm tra xác thực mà không ghi đè dữ liệu Streamlit đang dùng:
+Thử tải một mã vào thư mục riêng để kiểm tra xác thực mà không ghi đè dữ liệu ứng dụng đang dùng:
 
 ```bash
 python fetch_history.py --symbols HPG --days 60 --out data_ssi_test
@@ -114,22 +108,22 @@ Chạy lại lệnh để cập nhật dữ liệu. Tệp CSV được ghi lại
 ### Bước 3: Mở giao diện và lập danh mục
 
 ```bash
-python -m streamlit run app.py
+python serve.py
 ```
 
-Chọn **Dữ liệu SSI (data_ssi/)** ở thanh bên. Nếu ứng dụng đang chạy, có thể tải dữ liệu ở terminal khác rồi quay lại trang để chọn nguồn SSI. Kiểm tra nhãn nguồn, số mã và ngày mới nhất ở đầu trang; đây là dữ liệu đã tải, không phải dữ liệu thời gian thực.
+Mở **http://localhost:8765** và chọn **SSI · CSV** ở bộ chọn **Nguồn** trên thanh trên. Nếu ứng dụng đang chạy, có thể tải dữ liệu ở terminal khác rồi tải lại trang để cập nhật nguồn SSI. Kiểm tra nhãn nguồn, số mã và ngày mới nhất ở đầu trang; đây là dữ liệu đã tải, không phải dữ liệu thời gian thực.
 
-Trong tab **Danh mục**, sửa trực tiếp bảng: chọn mã có trong dữ liệu, nhập số cổ phiếu lớn hơn 0 và thêm hoặc xóa dòng khi cần. Nếu nhập trùng mã, số cổ phiếu được cộng lại trước khi tính; nếu thiếu dữ liệu của bất kỳ mã nào, ứng dụng không hiển thị tổng danh mục. Ở thanh bên, có thể đổi cửa sổ chỉ báo, tỷ lệ tham gia thanh lý và độ tin cậy VaR. Ví dụ, **20% ADV** nghĩa là mô hình giả định mỗi phiên có thể thanh lý tối đa 20% khối lượng giao dịch bình quân ngày của mã.
+Mở **Danh mục** từ thanh điều hướng, chọn mã có trong dữ liệu, nhập số cổ phiếu nguyên dương và thêm hoặc xóa vị thế khi cần. Chọn tỷ lệ tham gia, độ tin cậy VaR và giả định chi phí trong biểu mẫu, rồi bấm **Tính danh mục** để cập nhật kết quả. Nếu nhập trùng mã, số cổ phiếu được cộng lại trước khi tính; nếu thiếu dữ liệu của bất kỳ mã nào, ứng dụng không hiển thị tổng danh mục. Ví dụ, **20% ADV** nghĩa là mô hình giả định mỗi phiên có thể thanh lý tối đa 20% khối lượng giao dịch bình quân ngày của mã.
 
-Mở **Giả định chi phí** trên thanh bên để đổi cách ước lượng spread và hệ số tác động giá.
+Trong **Độ nhạy quy mô**, chọn mã và thay giả định rồi bấm **Áp dụng** để tính lại.
 
-| Tab | Dùng để |
+| Chế độ xem | Dùng để |
 | --- | --- |
 | **Thị trường** | So sánh chỉ báo theo mã và xuất bảng CSV. |
 | **Danh mục** | Xem số ngày thanh lý, chi phí ước tính, VaR và LVaR của danh mục. |
 | **Độ nhạy quy mô** | Xem kết quả thay đổi ra sao khi tăng hoặc giảm quy mô vị thế. |
 | **Kiểm chứng** | Xem đối chiếu chỉ báo và kiểm định VaR trên dữ liệu lịch sử. |
-| **Giải thích** | Đọc công thức, giả định và giới hạn của mô hình. |
+| **Phương pháp** | Đọc công thức, giả định và giới hạn của mô hình. |
 
 ## 4. Chạy bằng dòng lệnh
 
@@ -171,17 +165,29 @@ python -m pytest -q
 | `No module named streamlit` hoặc `No module named ssi_sdk` | Terminal đang dùng Python chưa cài thư viện. Kích hoạt `.venv` rồi chạy lại `python -m pip install -r requirements.txt`. Trên macOS/Linux, cũng có thể dùng trực tiếp `.venv/bin/python fetch_history.py --help` để kiểm tra lệnh và `.venv/bin/python -c "import ssi_sdk"` để kiểm tra SDK. |
 | `Thieu SSI_API_KEY / SSI_API_SECRET trong .env` | Kiểm tra tệp thực sự có tên `.env`, nằm cạnh `ssi_data.py`, và cả hai giá trị đều đã được điền. |
 | SSI không xác thực được hoặc tải lỗi | Kiểm tra kết nối mạng và cặp API Key / API Secret. Thử lại với một mã trước khi tải cả rổ; nếu gặp lỗi giới hạn yêu cầu, thử giảm `SSI_RATE_LIMIT`. |
-| Giao diện báo **Chưa có dữ liệu** | Chạy từ thư mục chứa `app.py`. Với nguồn SSI, kiểm tra `data_ssi/daily_ohlc.csv` đã được tạo; dữ liệu tải bằng `--out data_ssi_test` không tự hiện trong giao diện. |
+| Mở `localhost:8501` vẫn thấy giao diện cũ | Đây là Streamlit. Chạy `python serve.py` trong thư mục vừa giải nén, rồi mở **http://localhost:8765** để dùng Terminal pastel. |
+| Chạy bản ZIP mới nhưng `localhost:8765` vẫn hiện bản trước | Dừng tiến trình `serve.py` cũ bằng `Ctrl+C` tại terminal đã chạy nó, rồi chạy lại từ thư mục mới; hoặc dùng `python serve.py --port 8766` và mở **http://localhost:8766**. |
+| Giao diện báo **Chưa có dữ liệu** | Chạy từ thư mục chứa `serve.py`. Với nguồn SSI, kiểm tra `data_ssi/daily_ohlc.csv` đã được tạo; dữ liệu tải bằng `--out data_ssi_test` không tự hiện trong giao diện. Với nguồn mẫu, chạy `python demo_data.py` nếu thiếu tệp CSV. |
 | Thiếu chỉ báo hoặc không đủ dữ liệu kiểm định | Thử tải lịch sử dài hơn, kiểm tra mã có nằm trong dữ liệu và xem dòng `Ma loi` sau khi tải. |
-| Cổng `8501` đang được dùng | Chạy `python -m streamlit run app.py --server.port 8502` rồi mở địa chỉ in trong terminal. |
+| Cổng `8765` đang được ứng dụng khác dùng | Chạy `python serve.py --port 8766` rồi mở **http://localhost:8766**. |
+
+## 6. Giao diện Streamlit cũ (tùy chọn)
+
+`app.py` được giữ để tham khảo và chạy độc lập. Chỉ dùng lệnh sau nếu muốn mở **giao diện cũ**, không phải Terminal pastel:
+
+```bash
+python -m streamlit run app.py
+```
+
+Streamlit thường mở tại <http://localhost:8501>. Hai giao diện dùng chung mô hình tài chính và CSV, nhưng có bố cục và cách thao tác khác nhau.
 
 ## Tệp chính
 
 | Tệp | Vai trò |
 | --- | --- |
-| `app.py` | Giao diện Streamlit. |
-| `serve.py`, `terminal/` | Giao diện Terminal và API phân tích cục bộ; dùng chung mô hình và CSV với Streamlit. |
+| `serve.py`, `terminal/` | **Giao diện Terminal pastel hiện tại** và API phân tích cục bộ, chạy bằng `python serve.py` tại cổng `8765`. |
+| `app.py` | Giao diện Streamlit cũ, chạy độc lập tại cổng `8501`. |
 | `fetch_history.py`, `ssi_data.py` | Tải và chuẩn hóa dữ liệu ngày qua SDK `ssi-sdk`. |
 | `liquidity.py` | Tính ADV, Amihud, spread, thời gian thanh lý, VaR, LVaR và kiểm định Kupiec. |
 | `demo_data.py`, `portfolio_sample.csv` | Bộ sinh dữ liệu giả lập và danh mục cổ phiếu mẫu cho dòng lệnh. |
-| `test_liquidity.py`, `test_ssi_data.py` | Kiểm thử chỉ báo và lớp dữ liệu. |
+| `test_liquidity.py`, `test_ssi_data.py`, `test_terminal.py` | Kiểm thử chỉ báo, lớp dữ liệu và API phân tích Terminal. |
