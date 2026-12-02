@@ -4,7 +4,7 @@ LiquiBook phân tích **rủi ro thanh khoản của danh mục cổ phiếu Vi�
 
 > Đây là đồ án cá nhân cuối kỳ môn Gói phần mềm ứng dụng cho tài chính 1, không phải khuyến nghị đầu tư. Chương trình không gửi lệnh giao dịch.
 
-> **Giao diện hiện tại là Terminal pastel:** chạy `python serve.py`, mở **http://localhost:8765**. `python -m streamlit run app.py` mở **giao diện Streamlit cũ** tại cổng `8501`, không phải giao diện mới.
+> **Giao diện hiện tại là Terminal pastel:** chạy `python serve.py`, mở **http://localhost:8765**.
 
 ## 1. Cài đặt
 
@@ -170,16 +170,6 @@ python -m pytest -q
 | Giao diện báo **Chưa có dữ liệu** | Chạy từ thư mục chứa `serve.py`. Với nguồn SSI, kiểm tra `data_ssi/daily_ohlc.csv` đã được tạo; dữ liệu tải bằng `--out data_ssi_test` không tự hiện trong giao diện. Với nguồn mẫu, chạy `python demo_data.py` nếu thiếu tệp CSV. |
 | Thiếu chỉ báo hoặc không đủ dữ liệu kiểm định | Thử tải lịch sử dài hơn, kiểm tra mã có nằm trong dữ liệu và xem dòng `Ma loi` sau khi tải. |
 | Cổng `8765` đang được ứng dụng khác dùng | Chạy `python serve.py --port 8766` rồi mở **http://localhost:8766**. |
-
-## 6. Giao diện Streamlit cũ (tùy chọn)
-
-`app.py` được giữ để tham khảo và chạy độc lập. Chỉ dùng lệnh sau nếu muốn mở **giao diện cũ**, không phải Terminal pastel:
-
-```bash
-python -m streamlit run app.py
-```
-
-Streamlit thường mở tại <http://localhost:8501>. Hai giao diện dùng chung mô hình tài chính và CSV, nhưng có bố cục và cách thao tác khác nhau.
 
 ## Tệp chính
 
