@@ -33,7 +33,35 @@ py -3 -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Các lệnh bên dưới dùng `python` sau khi đã kích hoạt `.venv`. Khi mở terminal mới, hãy quay lại thư mục dự án và kích hoạt lại môi trường. Nếu PowerShell chặn `Activate.ps1`, có thể dùng `.\.venv\Scripts\python.exe` thay cho `python` trong các lệnh mà không cần kích hoạt.
+### Kích hoạt môi trường ảo
+
+Mỗi khi mở terminal mới, quay lại thư mục dự án và kích hoạt `.venv` trước khi chạy bất kỳ lệnh nào:
+
+**macOS / Linux**
+
+```bash
+cd /duong/dan/toi/LiquiBook
+source .venv/bin/activate
+```
+
+**Windows (PowerShell)**
+
+```powershell
+cd C:\duong\dan\toi\LiquiBook
+.\.venv\Scripts\Activate.ps1
+```
+
+Sau khi kích hoạt, dấu nhắc terminal có tiền tố `(.venv)`, và lệnh `python` trỏ đúng vào môi trường của dự án:
+
+```bash
+python -c "import sys; print(sys.executable)"
+```
+
+Kết quả phải là đường dẫn nằm trong thư mục `.venv` của dự án, không phải Anaconda hay Python hệ thống. Nếu terminal đang ở `(base)` của Conda, cứ chạy lệnh kích hoạt như trên; tiền tố sẽ chuyển thành `(.venv)`.
+
+Nếu không muốn kích hoạt, có thể gọi trực tiếp Python của môi trường: `.venv/bin/python` trên macOS/Linux hoặc `.\.venv\Scripts\python.exe` trên Windows, thay cho `python` trong mọi lệnh bên dưới. Nếu PowerShell chặn `Activate.ps1`, dùng cách gọi trực tiếp này.
+
+Các lệnh bên dưới đều giả định `.venv` đã được kích hoạt.
 
 ### Nếu gặp `ModuleNotFoundError: No module named 'ssi_sdk'`
 
@@ -116,6 +144,20 @@ SSI_RATE_LIMIT=5
 
 ### Bước 2: Tải lịch sử giao dịch
 
+Kích hoạt môi trường trước khi tải dữ liệu (xem [mục kích hoạt `.venv`](#kích-hoạt-môi-trường-ảo)):
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+```
+
+```powershell
+# Windows (PowerShell)
+.\.venv\Scripts\Activate.ps1
+```
+
+Dấu nhắc phải có `(.venv)`. Nếu chưa kích hoạt, thay `python` bằng `.venv/bin/python` (macOS/Linux) hoặc `.\.venv\Scripts\python.exe` (Windows).
+
 Thử tải một mã vào thư mục riêng để kiểm tra xác thực mà không ghi đè dữ liệu ứng dụng đang dùng:
 
 ```bash
@@ -197,6 +239,7 @@ python -m pytest -q
 | Triệu chứng | Cách xử lý |
 | --- | --- |
 | `No module named ssi_sdk` | Làm theo [hướng dẫn kiểm tra SDK ở mục 1](#nếu-gặp-modulenotfounderror-no-module-named-ssi_sdk). Cài thư viện và chạy `fetch_history.py` bằng cùng Python trong `.venv`. |
+| `zsh: command not found: fetch_history.py` | `fetch_history.py` là tệp Python, không phải lệnh hệ thống. Kích hoạt `.venv` rồi chạy `python fetch_history.py ...`, hoặc dùng `.venv/bin/python fetch_history.py ...`. |
 | `Thieu SSI_API_KEY / SSI_API_SECRET trong .env` | Kiểm tra tệp thực sự có tên `.env`, nằm cạnh `ssi_data.py`, và cả hai giá trị đều đã được điền. |
 | SSI không xác thực được hoặc tải lỗi | Kiểm tra kết nối mạng và cặp API Key / API Secret. Thử lại với một mã trước khi tải cả rổ; nếu gặp lỗi giới hạn yêu cầu, thử giảm `SSI_RATE_LIMIT`. |
 | Mở `localhost:8501` vẫn thấy giao diện cũ | Đây là Streamlit. Chạy `python serve.py` trong thư mục vừa giải nén, rồi mở **http://localhost:8765** để dùng Terminal pastel. |
