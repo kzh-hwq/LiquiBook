@@ -35,6 +35,40 @@ python -m pip install -r requirements.txt
 
 Các lệnh bên dưới dùng `python` sau khi đã kích hoạt `.venv`. Khi mở terminal mới, hãy quay lại thư mục dự án và kích hoạt lại môi trường. Nếu PowerShell chặn `Activate.ps1`, có thể dùng `.\.venv\Scripts\python.exe` thay cho `python` trong các lệnh mà không cần kích hoạt.
 
+### Nếu gặp `ModuleNotFoundError: No module named 'ssi_sdk'`
+
+Python đang chạy `fetch_history.py` chưa có SDK SSI. Mỗi thư mục ZIP mới giải nén cần cài thư viện vào môi trường riêng. Mở terminal tại **thư mục vừa giải nén** (chứa `requirements.txt`), rồi dùng trực tiếp Python của `.venv` để cài và kiểm tra. Không cần kích hoạt `.venv`; cách này tránh chạy nhầm Python của Anaconda hoặc hệ thống.
+
+**macOS / Linux**
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -c "from ssi_sdk import Auth, Data; print('SSI SDK: OK')"
+```
+
+**Windows (PowerShell)**
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -c "from ssi_sdk import Auth, Data; print('SSI SDK: OK')"
+```
+
+Nếu `.venv` đã có trong thư mục này, bỏ qua lệnh tạo môi trường. Sau khi thấy `SSI SDK: OK` và đã cấu hình `.env` ở [mục 3](#3-chạy-với-dữ-liệu-thật-từ-ssi), tiếp tục dùng **cùng đường dẫn Python** để tải dữ liệu và mở giao diện:
+
+```bash
+# macOS / Linux
+.venv/bin/python fetch_history.py --index VN30 --days 400
+.venv/bin/python serve.py
+```
+
+```powershell
+# Windows (PowerShell)
+.\.venv\Scripts\python.exe fetch_history.py --index VN30 --days 400
+.\.venv\Scripts\python.exe serve.py
+```
+
 ## 2. Chạy thử với dữ liệu mẫu (không cần tài khoản SSI)
 
 Sau khi cài thư viện và kích hoạt `.venv`, chạy **giao diện Terminal pastel** (HTML/CSS/JavaScript, không cần Node.js):
@@ -162,7 +196,7 @@ python -m pytest -q
 
 | Triệu chứng | Cách xử lý |
 | --- | --- |
-| `No module named streamlit` hoặc `No module named ssi_sdk` | Terminal đang dùng Python chưa cài thư viện. Kích hoạt `.venv` rồi chạy lại `python -m pip install -r requirements.txt`. Trên macOS/Linux, cũng có thể dùng trực tiếp `.venv/bin/python fetch_history.py --help` để kiểm tra lệnh và `.venv/bin/python -c "import ssi_sdk"` để kiểm tra SDK. |
+| `No module named ssi_sdk` | Làm theo [hướng dẫn kiểm tra SDK ở mục 1](#nếu-gặp-modulenotfounderror-no-module-named-ssi_sdk). Cài thư viện và chạy `fetch_history.py` bằng cùng Python trong `.venv`. |
 | `Thieu SSI_API_KEY / SSI_API_SECRET trong .env` | Kiểm tra tệp thực sự có tên `.env`, nằm cạnh `ssi_data.py`, và cả hai giá trị đều đã được điền. |
 | SSI không xác thực được hoặc tải lỗi | Kiểm tra kết nối mạng và cặp API Key / API Secret. Thử lại với một mã trước khi tải cả rổ; nếu gặp lỗi giới hạn yêu cầu, thử giảm `SSI_RATE_LIMIT`. |
 | Mở `localhost:8501` vẫn thấy giao diện cũ | Đây là Streamlit. Chạy `python serve.py` trong thư mục vừa giải nén, rồi mở **http://localhost:8765** để dùng Terminal pastel. |
