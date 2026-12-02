@@ -106,8 +106,23 @@ export function marketPlot(s) {
   <label><span class="sr-only">Chỉ số biểu đồ</span><select id="history-metric">${options(Object.entries(historyMetrics).map(([k,v]) => [k,v[0]]), s.historyMetric)}</select></label>
   <div class="segment" aria-label="Khoảng thời gian">${[[20,"20P"],[60,"60P"],[126,"126P"]]
       .map(([n,label]) => `<button data-range="${n}" aria-pressed="${n === s.range}">${label}</button>`).join("")}</div></div></header>
-  <div class="chart-wrap profile-plot">${body}</div><div class="panel-foot"><span>CHỌN PHIÊN TRÊN BIỂU ĐỒ ĐỂ XEM OHLC</span>
+   <div class="chart-wrap profile-plot">${body}</div>${history.length ? volumeSummary(history) : ""}<div class="panel-foot"><span>CHỌN PHIÊN TRÊN BIỂU ĐỒ ĐỂ XEM OHLC</span>
   <button class="text-button" data-action="export-history"${!row || !s.detail ? " disabled" : ""}>${icon("download")} Xuất lịch sử</button></div>`;
+}
+
+function volumeSummary(history) {
+  const recent = history.slice(-20), max = Math.max(1, ...recent.map(r => r.volume ?? 0));
+  const last = recent.at(-1), avg = recent.reduce((sum, r) => sum + (r.volume ?? 0), 0) / recent.length;
+  return `<div class="micro-strip"><span>KHỐI LƯỢNG / 20 PHIÊN<strong>${num(last.volume)}</strong></span>
+    <svg class="volume-mini" viewBox="0 0 200 30" preserveAspectRatio="none" role="img" aria-label="Khối lượng 20 phiên gần nhất">${recent.map((r, i) => `<rect x="${i*10}" y="${30-30*(r.volume ?? 0)/max}" width="8" height="${30*(r.volume ?? 0)/max}"><title>${date(r.trading_date)} · ${num(r.volume)}</title></rect>`).join("")}</svg>
+    <span>SO VỚI BQ<strong>${avg ? num(last.volume / avg, 2) + "×" : "—"}</strong></span></div>`;
+}
+
+function positionBreakdown(rows) {
+  const total = rows.reduce((sum, r) => sum + r.value, 0);
+  return `<section class="panel breakdown"><header class="panel-head"><div><div class="eyebrow">CƠ CẤU VỊ THẾ</div><h2>Phân bổ vốn đang phân tích</h2></div>${tag(`${rows.length} MÃ`)}</header>
+    <div class="breakdown-body">${rows.map(r => `<div class="bar-row"><strong>${esc(r.symbol)}</strong><svg class="bar-track" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><rect width="${total ? 100*r.value/total : 0}" height="12"/></svg><span>${pct(total ? r.value/total : 0, 1)}</span></div>`).join("")}</div>
+    <div class="panel-foot">Tỷ trọng theo giá trị của các vị thế có dữ liệu.</div></section>`;
 }
 
 export function inspect(s) {
@@ -169,7 +184,7 @@ export function portfolioResults(s) {
     `<section class="panel"><header class="panel-head"><div><div class="eyebrow">02.2 / KẾT QUẢ · ${pct(report.participation, 0)} ADV</div><h2>Rủi ro theo vị thế</h2></div><button class="button compact" data-action="export-portfolio">${icon("download")} Xuất CSV</button></header>${simpleTable(
       ["Mã","Số cổ phiếu","Giá trị","Ngày thanh lý","Chi phí spread","Tác động giá","LVaR"],
       rows.map(r => [esc(r.symbol),num(r.shares),money(r.value,2),num(r.days_to_liquidate,2),money(r.liquidity_cost,3),money(r.impact_cost,3),money(r.lvar,3)]),
-      "Rủi ro theo vị thế")}</section>` +
+       "Rủi ro theo vị thế")}</section>` + positionBreakdown(rows) +
     (sensitivity.length ? `<details class="panel disclosure"><summary>So sánh tỷ lệ tham gia · số phiên thanh lý</summary>${simpleTable(
       ["Mã","10% ADV","20% ADV","30% ADV","40% ADV"], sensitivity.map(r => [esc(r.symbol), ...["10%","20%","30%","40%"].map(k => num(r[k], 2))]),
       "Số phiên theo tỷ lệ tham gia")}</details>` : "");
